@@ -36,8 +36,8 @@ export default function SubmitTake({ roomId, userId, takes }: Props) {
   return (
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <label htmlFor="take" className="text-xl font-extrabold">
-          Got a hot take? 🔥
+        <label htmlFor="take" className="headline text-3xl uppercase">
+          Got a hot take?
         </label>
         <textarea
           id="take"
@@ -53,8 +53,8 @@ export default function SubmitTake({ roomId, userId, takes }: Props) {
             {text.length}/{MAX_TAKE_LENGTH}
           </span>
         </div>
-        <Button type="submit" disabled={!trimmed || saving}>
-          {saving ? 'Sending…' : justSent ? 'In the pile! 🔥' : 'Submit take'}
+        <Button type="submit" variant="paper" disabled={!trimmed || saving}>
+          {saving ? 'Sending…' : justSent ? 'In the pile ✓' : 'Submit take'}
         </Button>
         <ErrorNote>{error}</ErrorNote>
         {mine.length > 0 && (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { buzz } from '../lib/buzz';
 import { supabase } from '../lib/supabase';
 import { guesserPoints, type Take, type TakeResult, type Vote } from '../lib/types';
 import { Card } from './ui';
@@ -19,6 +20,7 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
       setResult((r.data as TakeResult) ?? null);
       setMyVote((v.data as Vote) ?? null);
       setLoaded(true);
+      buzz(60);
     });
     return () => {
       cancelled = true;
@@ -33,7 +35,7 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
   return (
     <Card className="flex flex-col gap-4 text-center">
       {pct == null ? (
-        <p className="text-2xl font-extrabold">Nobody voted 🦗</p>
+        <p className="headline text-4xl uppercase">Nobody voted</p>
       ) : (
         <>
           <RevealBar pct={pct} delay={300} duration={1600} />
@@ -45,15 +47,15 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
 
       <p className="text-muted">
         written by{' '}
-        <span className="font-extrabold text-white">
+        <span className="headline text-xl text-agree uppercase">
           {take.author_id ? (result?.author_nickname ?? 'a mystery guest') : 'the 🔥 house'}
         </span>
       </p>
 
       {pct != null && myVote && (
-        <div className="rounded-2xl bg-panel-2 p-4">
-          <p className="text-sm font-bold uppercase tracking-widest text-muted">Your read</p>
-          <p className="text-4xl font-extrabold text-ember">+{guesserPoints(myVote.guess_pct, pct)}</p>
+        <div className="animate-pop rounded-2xl border border-line p-4">
+          <p className="text-sm font-mono font-bold uppercase tracking-[0.2em] text-muted">Your read</p>
+          <p className="headline text-6xl text-paper">+{guesserPoints(myVote.guess_pct, pct)}</p>
           <p className="text-sm text-muted">
             You guessed {myVote.guess_pct}% · off by {Math.abs(myVote.guess_pct - pct)}
           </p>
@@ -62,10 +64,10 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
       {pct != null && !myVote && <p className="text-muted">You sat this one out.</p>}
 
       {isMine && result?.author_points != null && (
-        <div className="rounded-2xl bg-flame/15 p-4">
-          <p className="text-sm font-bold uppercase tracking-widest text-flame">Your take!</p>
-          <p className="text-4xl font-extrabold text-flame">+{result.author_points} pts</p>
-          <p className="text-sm text-muted">Split the room 50/50 for max points.</p>
+        <div className="animate-pop rounded-2xl bg-flame p-4 text-ink">
+          <p className="text-sm font-mono font-bold uppercase tracking-[0.2em] ">Your take!</p>
+          <p className="headline text-6xl">+{result.author_points}</p>
+          <p className="text-sm font-semibold">Split the room 50/50 for max points.</p>
         </div>
       )}
     </Card>

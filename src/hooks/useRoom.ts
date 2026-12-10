@@ -7,6 +7,8 @@ import type { JoinResult, Player, Room, Take } from '../lib/types';
 
 export interface RoomState {
   status: 'loading' | 'ready' | 'error';
+  /** false while the Realtime connection is down (it retries on its own) */
+  connected: boolean;
   error?: string;
   userId?: string;
   me?: JoinResult;
@@ -28,12 +30,16 @@ function upsertById<T extends { id: string | number }>(list: T[], row: T): T[] {
  * room / takes / players live via Supabase Realtime.
  */
 export function useRoom(code: string, mode: 'player' | 'screen'): RoomState {
-  const [state, setState] = useState<RoomState>({ status: 'loading', takes: [], players: [] });
+  const [state, setState] = useState<RoomState>({ status: 'loading', connected: true, takes: [], players: [] });
 
   useEffect(() => {
     let cancelled = false;
     let channel: RealtimeChannel | null = null;
-    setState({ status: 'loading', takes: [], players: [] });
+    let resync: (() => void) | null = null;
+    // Phones drop websockets when the screen locks: resync on wake-up.
+    const onVisible = () => document.visibilityState === 'visible' && resync?.();
+    document.addEventListener('visibilitychange', onVisible);
+    setState({ status: 'loading', connected: true, takes: [], players: [] });
 
     (async () => {
       try {
@@ -57,6 +63,7 @@ export function useRoom(code: string, mode: 'player' | 'screen'): RoomState {
           if (err) throw err;
           setState({
             status: 'ready',
+            connected: true,
             userId,
             me,
             room: roomRes.data as Room,
@@ -64,6 +71,9 @@ export function useRoom(code: string, mode: 'player' | 'screen'): RoomState {
             players: (playersRes.data ?? []) as Player[],
           });
         };
+
+        resync = () =>
+          refetch().catch((e) => setState((s) => ({ ...s, status: 'error', error: errorMessage(e) })));
 
         channel = supabase
           .channel(`room:${roomId}:${mode}`)
@@ -91,19 +101,21 @@ export function useRoom(code: string, mode: 'player' | 'screen'): RoomState {
           .subscribe((status) => {
             // (Re)load a full snapshot whenever the subscription is (re)established,
             // so nothing that happened before/between connections is missed.
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              setState((st) => ({ ...st, connected: false }));
+            }
             if (status === 'SUBSCRIBED') {
-              refetch().catch((e) =>
-                setState((s) => ({ ...s, status: 'error', error: errorMessage(e) })),
-              );
+              resync?.();
             }
           });
       } catch (e) {
-        if (!cancelled) setState({ status: 'error', error: errorMessage(e), takes: [], players: [] });
+        if (!cancelled) setState({ status: 'error', connected: true, error: errorMessage(e), takes: [], players: [] });
       }
     })();
 
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
       if (channel) supabase.removeChannel(channel);
     };
   }, [code, mode]);

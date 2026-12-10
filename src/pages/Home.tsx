@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { ensureSession } from '../lib/auth';
 import { errorMessage } from '../lib/errors';
 import type { JoinResult } from '../lib/types';
-import { Button, Card, ErrorNote, Logo, Page } from '../components/ui';
+import { Button, Card, ErrorNote, Kicker, Logo, Page } from '../components/ui';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -35,44 +35,66 @@ export default function Home() {
 
   return (
     <Page>
-      <main className="mx-auto flex max-w-md flex-col gap-6 pt-10">
-        <header className="text-center">
-          <Logo size="xl" />
-          <p className="mt-3 text-lg text-muted">Drop your hot takes. Guess the room.</p>
+      <main className="mx-auto flex max-w-md flex-col gap-6 pt-2">
+        <header className="flex items-center justify-between border-b border-line pb-3">
+          <Logo />
+          <Kicker className="whitespace-nowrap">Party game</Kicker>
         </header>
 
-        <Card>
+        <h1 className="headline animate-rise pt-4 text-[4.4rem] uppercase">
+          Say it.
+          <br />
+          <span className="text-agree">Guess</span> the room.
+        </h1>
+        <p className="-mt-2 text-lg text-muted">Drop your hot takes, vote, and see who really knows the crowd.</p>
+
+        <Card className="flex flex-col gap-4">
           <form onSubmit={join} className="flex flex-col gap-4">
-            <label htmlFor="code" className="text-sm font-bold uppercase tracking-widest text-muted">
-              Join a room
+            <label htmlFor="code">
+              <Kicker>01 — Join a room</Kicker>
             </label>
             <input
               id="code"
               value={cleanCode}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="CODE"
+              placeholder="ABCD"
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
               inputMode="text"
               maxLength={4}
-              className="w-full rounded-2xl border-2 border-line bg-ink px-4 py-4 text-center text-5xl font-extrabold tracking-[0.4em] uppercase placeholder:text-line focus:border-flame focus:outline-none"
+              aria-label="4-letter room code"
+              className="headline w-full rounded-2xl border border-line bg-ink px-4 pt-4 pb-3 text-center text-6xl tracking-[0.35em] uppercase placeholder:text-panel-2 focus:border-agree focus:outline-none"
             />
-            <Button type="submit" disabled={cleanCode.length !== 4}>
-              Jump in 🔥
+            <Button type="submit" variant="paper" disabled={cleanCode.length !== 4}>
+              Jump in →
             </Button>
-            <p className="text-center text-sm text-muted">No name needed. You'll get a secret identity.</p>
+            <p className="text-center text-sm text-muted">No sign-up, no name. You get a secret identity.</p>
           </form>
         </Card>
 
-        <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-muted">
-          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-        </div>
+        <Card className="flex flex-col gap-4">
+          <Kicker>02 — Or run the show</Kicker>
+          <Button onClick={createRoom} disabled={creating}>
+            {creating ? 'Setting up…' : 'Host a new room'}
+          </Button>
+          <ErrorNote>{error}</ErrorNote>
+        </Card>
 
-        <Button variant="ghost" onClick={createRoom} disabled={creating}>
-          {creating ? 'Lighting the grill…' : 'Host a new room'}
-        </Button>
-        <ErrorNote>{error}</ErrorNote>
+        <ol className="grid grid-cols-3 gap-2 text-ink">
+          <li className="rounded-2xl bg-agree p-3">
+            <span className="font-mono text-xs font-bold">01</span>
+            <p className="headline mt-6 text-xl uppercase">Agree or nope</p>
+          </li>
+          <li className="rounded-2xl bg-disagree p-3 text-white">
+            <span className="font-mono text-xs font-bold">02</span>
+            <p className="headline mt-6 text-xl uppercase">Guess the %</p>
+          </li>
+          <li className="rounded-2xl bg-flame p-3">
+            <span className="font-mono text-xs font-bold">03</span>
+            <p className="headline mt-6 text-xl uppercase">Split the room</p>
+          </li>
+        </ol>
       </main>
     </Page>
   );

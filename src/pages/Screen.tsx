@@ -79,18 +79,16 @@ export default function Screen() {
       <header className="flex items-center justify-between gap-4">
         <Logo size="screen" />
         <div className="flex items-center gap-4">
-          {!lobby && (
-            <p className="text-[clamp(1rem,1.5vw,1.9rem)] text-muted">
-              Join at <b className="text-white">{host}</b> · code{' '}
-              <b className="tracking-[0.15em] text-ember">{room.code}</b>
-            </p>
-          )}
           <FullscreenButton />
         </div>
       </header>
 
       <div className="grid min-h-0 flex-1 gap-[2vw] md:grid-cols-[1fr_minmax(16rem,24vw)]">
-        <main className="flex min-h-0 flex-col justify-center rounded-[2rem] border border-line bg-panel/80 p-[max(1.5rem,3vw)]">
+        <main
+          className={`flex min-h-0 flex-col justify-center rounded-[1.75rem] border p-[max(1.5rem,3vw)] transition-colors duration-500 ${
+            !lobby && room.phase === 'voting' ? 'border-flame bg-flame text-ink' : 'border-line bg-panel'
+          }`}
+        >
           {lobby ? (
             <LobbyStage url={joinUrl} host={host} code={room.code} playerCount={players.length} />
           ) : room.phase === 'voting' ? (
@@ -105,8 +103,8 @@ export default function Screen() {
             <div className="flex items-center gap-4 rounded-[1.5rem] border border-line bg-panel p-4">
               <QRTile url={joinUrl} width="clamp(6rem, 9vw, 11rem)" />
               <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-muted">Join</p>
-                <p className="text-[clamp(2rem,3.6vw,4.5rem)] font-extrabold leading-none tracking-[0.12em] text-fire">
+                <p className="text-sm font-mono font-bold uppercase tracking-[0.2em] text-muted">Join</p>
+                <p className="headline text-[clamp(2.25rem,4vw,5rem)] tracking-[0.12em] text-flame">
                   {room.code}
                 </p>
               </div>
@@ -125,6 +123,38 @@ export default function Screen() {
           )}
         </aside>
       </div>
+
+      <Ticker host={host} code={room.code} players={players.length} />
+    </div>
+  );
+}
+
+/** Broadcast-style crawl so latecomers always see how to join. */
+function Ticker({ host, code, players }: { host: string; code: string; players: number }) {
+  const items = [
+    `JOIN AT ${host.toUpperCase()}`,
+    `CODE ${code}`,
+    `${players} IN THE ROOM`,
+    'AGREE OR NOPE',
+    'GUESS THE ROOM',
+    'SPLIT THE ROOM 50/50 FOR MAX POINTS',
+  ];
+  const run = (
+    <span className="flex shrink-0 items-center">
+      {items.map((t) => (
+        <span key={t} className="flex items-center">
+          <span className="px-[1.5vw]">{t}</span>
+          <span className="text-flame">●</span>
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div className="-mx-[max(1rem,2.5vw)] -mb-[max(1rem,2.5vw)] overflow-hidden border-t border-line bg-paper py-[0.5vw] font-mono text-[clamp(0.85rem,1.2vw,1.5rem)] font-bold text-ink">
+      <div className="flex w-max animate-ticker">
+        {run}
+        {run}
+      </div>
     </div>
   );
 }
@@ -135,14 +165,14 @@ function LobbyStage({ url, host, code, playerCount }: { url: string; host: strin
       <div className="flex flex-wrap items-center justify-center gap-[4vw]">
         <QRTile url={url} width="clamp(12rem, 22vw, 28rem)" />
         <div className="text-center md:text-left">
-          <p className="text-[clamp(1rem,1.6vw,2rem)] font-bold uppercase tracking-widest text-muted">
+          <p className="text-[clamp(1rem,1.6vw,2rem)] font-mono font-bold uppercase tracking-[0.2em] text-muted">
             Scan, or go to
           </p>
-          <p className="text-[clamp(1.25rem,2.4vw,3rem)] font-extrabold">{host}</p>
-          <p className="mt-[1vw] text-[clamp(1rem,1.6vw,2rem)] font-bold uppercase tracking-widest text-muted">
+          <p className="font-mono text-[clamp(1.25rem,2.2vw,2.75rem)] font-bold">{host}</p>
+          <p className="mt-[1vw] text-[clamp(1rem,1.6vw,2rem)] font-mono font-bold uppercase tracking-[0.2em] text-muted">
             and enter
           </p>
-          <p className="text-[clamp(5rem,12vw,15rem)] leading-none font-extrabold tracking-[0.12em] text-fire">{code}</p>
+          <p className="headline animate-slam text-[clamp(6rem,14vw,18rem)] tracking-[0.1em] text-flame">{code}</p>
         </div>
       </div>
       <p className="text-center text-[clamp(1.1rem,1.8vw,2.25rem)] text-muted">
@@ -159,32 +189,30 @@ function VotingStage({ take, playerCount }: { take: Take; playerCount: number })
   const total = Math.max(playerCount, voted);
   return (
     <div className="flex h-full flex-col justify-between gap-[2vw]">
-      <div className="flex items-center gap-3 text-[clamp(1rem,1.5vw,1.9rem)] font-extrabold uppercase tracking-[0.25em] text-flame">
-        <span className="inline-block h-[0.7em] w-[0.7em] animate-pulse rounded-full bg-flame" />
+      <div className="flex items-center gap-3 text-[clamp(1rem,1.5vw,1.9rem)] font-mono font-bold uppercase tracking-[0.2em]">
+        <span className="inline-block h-[0.7em] w-[0.7em] animate-pulse rounded-full bg-ink" />
         Live take
       </div>
 
-      <p className="animate-rise text-[clamp(2.5rem,5.4vw,7.5rem)] leading-[1.05] font-extrabold text-balance">
-        “{take.text}”
-      </p>
+      <p className="headline animate-slam text-[clamp(3rem,6.6vw,9.5rem)] text-balance">{take.text}</p>
 
       <div>
         <div className="flex items-end justify-between gap-4">
-          <p className="text-[clamp(1.1rem,1.8vw,2.25rem)] text-muted">
-            On your phone: <b className="text-agree">agree</b> or <b className="text-disagree">nope</b>, then guess
+          <p className="text-[clamp(1.1rem,1.8vw,2.25rem)] font-semibold text-ink/75">
+            On your phone: <b className="text-ink">agree</b> or <b className="text-ink">nope</b>, then guess
             the room.
           </p>
-          <p className="shrink-0 text-[clamp(2rem,4vw,5rem)] leading-none font-extrabold tabular-nums">
-            <span key={voted} className="inline-block animate-pop text-ember">
+          <p className="headline shrink-0 text-[clamp(2.5rem,5vw,6rem)] tabular-nums">
+            <span key={voted} className="inline-block animate-pop">
               {voted}
             </span>
-            <span className="text-muted">/{total}</span>
-            <span className="ml-3 text-[0.45em] font-bold uppercase tracking-widest text-muted">voted</span>
+            <span className="text-ink/50">/{total}</span>
+            <span className="ml-3 font-mono text-[0.3em] font-bold uppercase tracking-[0.2em] text-ink/60">voted</span>
           </p>
         </div>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-line">
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-ink/20">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-ember to-flame transition-[width] duration-500"
+            className="h-full rounded-full bg-ink transition-[width] duration-500"
             style={{ width: `${total ? (voted / total) * 100 : 0}%` }}
           />
         </div>
@@ -215,11 +243,11 @@ function RevealStage({ take }: { take: Take }) {
 
   return (
     <div className="flex h-full flex-col justify-between gap-[2vw]">
-      <div className="text-[clamp(1rem,1.5vw,1.9rem)] font-extrabold uppercase tracking-[0.25em] text-flame">
+      <div className="text-[clamp(1rem,1.5vw,1.9rem)] font-mono font-bold uppercase tracking-[0.2em] text-muted">
         The verdict
       </div>
 
-      <p className="text-[clamp(1.75rem,3.4vw,4.75rem)] leading-[1.1] font-extrabold text-balance">“{take.text}”</p>
+      <p className="headline text-[clamp(2rem,4vw,5.5rem)] text-balance">{take.text}</p>
 
       {result === undefined ? (
         <p className="text-[clamp(1.5rem,3vw,3.5rem)] font-extrabold text-muted">Counting the votes…</p>
@@ -232,7 +260,7 @@ function RevealStage({ take }: { take: Take }) {
       <div className="flex min-h-[1.5em] items-end justify-between gap-4 text-[clamp(1.25rem,2.4vw,3rem)]">
         <p className={`transition-all duration-700 ${result !== undefined && (done || pct == null) ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
           <span className="text-muted">written by </span>
-          <span className="font-extrabold text-ember">{author}</span>
+          <span className="headline text-[1.25em] text-agree uppercase">{author}</span>
         </p>
         {result && (
           <p className="text-[0.7em] text-muted">
@@ -259,9 +287,9 @@ function TotalBoard({ standings }: { standings: Standings }) {
   const rows = standings.rows.slice(0, 8);
   return (
     <section className="flex min-h-0 flex-1 flex-col rounded-[1.5rem] border border-line bg-panel p-[max(1rem,1.4vw)]">
-      <h2 className="mb-3 flex items-baseline justify-between text-[clamp(1rem,1.5vw,1.9rem)] font-extrabold">
-        🏆 Leaderboard
-        <span className="text-[0.7em] font-bold text-muted">
+      <h2 className="headline mb-3 flex items-baseline justify-between text-[clamp(1.5rem,2.2vw,2.75rem)] uppercase">
+        Leaderboard
+        <span className="font-mono text-[0.4em] font-bold text-muted">
           {standings.revealedCount} {standings.revealedCount === 1 ? 'take' : 'takes'} played
         </span>
       </h2>
@@ -271,12 +299,12 @@ function TotalBoard({ standings }: { standings: Standings }) {
             key={r.player_id}
             style={{ animationDelay: `${i * 70}ms` }}
             className={`flex animate-rise items-center gap-3 rounded-xl px-3 py-[0.45vw] text-[clamp(0.9rem,1.2vw,1.6rem)] ${
-              i === 0 ? 'bg-gradient-to-r from-ember/25 to-flame/10 ring-1 ring-ember/50' : 'bg-panel-2'
+              i === 0 ? 'bg-flame text-ink' : 'bg-panel-2'
             }`}
           >
-            <span className="w-[1.6em] text-center font-extrabold text-muted tabular-nums">{i === 0 ? '👑' : i + 1}</span>
+            <span className={`w-[1.6em] text-center font-mono font-bold tabular-nums ${i === 0 ? '' : 'text-muted'}`}>{i === 0 ? '👑' : i + 1}</span>
             <span className="flex-1 truncate font-bold">{r.nickname}</span>
-            <span className="font-extrabold text-ember tabular-nums">{r.total_points}</span>
+            <span className={`headline text-[1.3em] tabular-nums ${i === 0 ? '' : 'text-paper'}`}>{r.total_points}</span>
           </li>
         ))}
       </ol>
@@ -290,7 +318,7 @@ function TotalBoard({ standings }: { standings: Standings }) {
 function AwardCard({ icon, title, award }: { icon: string; title: string; award?: Award }) {
   return (
     <section className="min-w-0 rounded-[1.25rem] border border-line bg-panel p-[max(0.75rem,1vw)]">
-      <p className="text-[clamp(0.7rem,0.85vw,1.1rem)] font-extrabold uppercase tracking-widest text-muted">
+      <p className="text-[clamp(0.7rem,0.85vw,1.1rem)] font-mono font-bold uppercase tracking-[0.2em] text-muted">
         {icon} {title}
       </p>
       {award ? (

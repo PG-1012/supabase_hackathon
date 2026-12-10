@@ -27,9 +27,9 @@ export default function HostControls({ room, takes, playerCount }: Props) {
   }
 
   return (
-    <Card className="flex flex-col gap-4 border-ember/50">
+    <Card className="flex flex-col gap-4 border-flame">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-extrabold">🎛️ Host controls</h2>
+        <h2 className="headline text-3xl uppercase">Host controls</h2>
         <span className="text-sm text-muted">only you see this</span>
       </div>
 
@@ -49,12 +49,12 @@ export default function HostControls({ room, takes, playerCount }: Props) {
           disabled={busy !== null}
           className="py-5 text-2xl"
         >
-          {busy === 'reveal' ? 'Revealing…' : `Reveal 🔥 (${live.vote_count}/${playerCount} voted)`}
+          {busy === 'reveal' ? 'Revealing…' : `Reveal · ${live.vote_count}/${playerCount} voted`}
         </Button>
       )}
 
       <div>
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-muted">
+        <h3 className="mb-2 text-sm font-mono font-bold uppercase tracking-[0.2em] text-muted">
           Up next · {queue.length}
         </h3>
         {queue.length === 0 ? (
@@ -69,7 +69,7 @@ export default function HostControls({ room, takes, playerCount }: Props) {
                 <button
                   onClick={() => run(`live-${t.id}`, () => supabase.rpc('make_live', { p_take_id: t.id }))}
                   disabled={busy !== null}
-                  className="shrink-0 rounded-xl bg-flame px-3 py-2 text-sm font-extrabold text-ink transition active:scale-95 disabled:opacity-40"
+                  className="shrink-0 rounded-full bg-paper px-4 py-2 text-sm font-extrabold text-ink transition active:scale-95 disabled:opacity-40"
                 >
                   {busy === `live-${t.id}` ? '…' : 'Make live'}
                 </button>

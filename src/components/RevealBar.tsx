@@ -49,40 +49,40 @@ export default function RevealBar({ pct, size = 'md', delay = 400, duration = 22
       <div className="flex items-end justify-between gap-4">
         <div className="text-left">
           <div
-            className={`font-extrabold leading-none tabular-nums text-agree ${
-              xl ? 'text-[clamp(4rem,10vw,12rem)]' : 'text-7xl'
+            className={`headline tabular-nums text-agree ${
+              xl ? 'text-[clamp(4rem,10vw,12rem)]' : 'text-8xl'
             }`}
           >
             {agree}%
           </div>
-          <div className={`font-bold uppercase tracking-widest text-agree/80 ${xl ? 'text-[clamp(1rem,1.6vw,2rem)]' : 'text-sm'}`}>
+          <div className={`font-mono font-bold uppercase tracking-[0.2em] text-agree/80 ${xl ? 'text-[clamp(1rem,1.6vw,2rem)]' : 'text-sm'}`}>
             agree
           </div>
         </div>
         <div className="text-right">
           <div
-            className={`font-extrabold leading-none tabular-nums text-disagree ${
+            className={`headline tabular-nums text-[#9a78ff] ${
               xl ? 'text-[clamp(2rem,5vw,6rem)]' : 'text-4xl'
             }`}
           >
             {100 - agree}%
           </div>
-          <div className={`font-bold uppercase tracking-widest text-disagree/80 ${xl ? 'text-[clamp(1rem,1.6vw,2rem)]' : 'text-sm'}`}>
+          <div className={`font-mono font-bold uppercase tracking-[0.2em] text-[#9a78ff] ${xl ? 'text-[clamp(1rem,1.6vw,2rem)]' : 'text-sm'}`}>
             nope
           </div>
         </div>
       </div>
       <div
-        className={`relative mt-3 overflow-hidden rounded-full bg-disagree/25 ${xl ? 'h-[clamp(2rem,4.5vw,5rem)]' : 'h-6'}`}
+        className={`relative mt-3 overflow-hidden rounded-full bg-disagree ${xl ? 'h-[clamp(2rem,4.5vw,5rem)]' : 'h-6'}`}
         role="img"
         aria-label={`${pct}% agree`}
       >
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-agree to-[#9bffd4] shadow-[0_0_40px_rgb(46_229_157/0.6)]"
+          className="absolute inset-y-0 left-0 rounded-full bg-agree"
           style={{ width: `${shown}%` }}
         />
         {/* 50/50 marker */}
-        <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white/40" />
+        <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-ink/70" />
       </div>
     </div>
   );
