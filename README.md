@@ -44,7 +44,16 @@ Realtime needs no clicks: the migration adds `rooms`, `players`, `takes` and `vo
 | Route | Who |
 | --- | --- |
 | `/` | Join with a 4-letter code, or host a new room |
-| `/r/:code` | Phone view: vote, guess, submit takes. Host controls show for the host only |
+| `/r/:code` | Phone view: vote, guess, submit takes, see your rank. Host controls show for the host only |
+| `/r/:code/screen` | Big screen for a projector/TV: QR + join code, live take and vote count, animated reveal, leaderboard with Room Reader and Hottest Take awards |
+
+Live: https://supabase-hackathon-nu.vercel.app
+
+### Running a game
+
+1. Host taps **Host a new room** on their phone, then **📺 Open the big screen** on the laptop hooked to the projector.
+2. Everyone scans the QR code (or enters the code). Players write takes, or the host adds starter takes.
+3. Host taps **Make live** → everyone votes + guesses → host taps **Reveal**. Repeat.
 
 Database (see the migration):
 
