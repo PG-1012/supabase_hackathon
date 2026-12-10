@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0c0910;
+  --color-panel: #17121f;
+  --color-panel-2: #221a2e;
+  --color-line: #33283f;
+  --color-muted: #a597b5;
+  --color-flame: #ff5a1f;
+  --color-ember: #ffb020;
+  --color-agree: #2ee59d;
+  --color-disagree: #ff3d6e;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  background-image:
+    radial-gradient(60rem 40rem at 110% -10%, rgb(255 90 31 / 0.18), transparent 60%),
+    radial-gradient(50rem 30rem at -20% 110%, rgb(255 61 110 / 0.12), transparent 60%);
+  background-attachment: fixed;
+  color: white;
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.text-fire {
+  background: linear-gradient(90deg, var(--color-ember), var(--color-flame) 55%, var(--color-disagree));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+input[type="range"].guess {
+  accent-color: var(--color-flame);
+  width: 100%;
+  height: 2.25rem;
+}
