@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useRoom } from '../hooks/useRoom';
+import { standingsKey, useStandings, type Award, type Standings } from '../hooks/useStandings';
 import { supabase } from '../lib/supabase';
 import type { Player, Take, TakeResult } from '../lib/types';
 import { Logo, Spinner } from '../components/ui';
@@ -48,6 +49,10 @@ export default function Screen() {
   const { code = '' } = useParams();
   const { status, error, room, takes, players } = useRoom(code, 'screen');
   useWakeLock();
+  // On reveal, hold the scoreboard until the bar animation lands: no spoilers.
+  const liveKey = standingsKey(room?.phase, room?.current_take_id, players.length);
+  const scoreKey = useDelayed(liveKey, room?.phase === 'reveal' ? 4200 : 0);
+  const standings = useStandings(room?.id, scoreKey);
 
   if (status === 'loading') return <Spinner label="Warming up the big screen…" />;
 
@@ -107,7 +112,17 @@ export default function Screen() {
               </div>
             </div>
           )}
-          <PlayersCard players={players} />
+          {standings.revealedCount > 0 ? (
+            <>
+              <TotalBoard standings={standings} />
+              <div className="grid grid-cols-2 gap-[1vw]">
+                <AwardCard icon="🎯" title="Room Reader" award={standings.roomReader} />
+                <AwardCard icon="🔥" title="Hottest Take" award={standings.hottestTake} />
+              </div>
+            </>
+          ) : (
+            <PlayersCard players={players} />
+          )}
         </aside>
       </div>
     </div>
@@ -215,7 +230,7 @@ function RevealStage({ take }: { take: Take }) {
       )}
 
       <div className="flex min-h-[1.5em] items-end justify-between gap-4 text-[clamp(1.25rem,2.4vw,3rem)]">
-        <p className={`transition-all duration-700 ${done || pct == null ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
+        <p className={`transition-all duration-700 ${result !== undefined && (done || pct == null) ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
           <span className="text-muted">written by </span>
           <span className="font-extrabold text-ember">{author}</span>
         </p>
@@ -226,6 +241,70 @@ function RevealStage({ take }: { take: Take }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Returns `value`, but only after it has stayed the same for `ms`. */
+function useDelayed<T>(value: T, ms: number): T {
+  const [delayed, setDelayed] = useState(value);
+  useEffect(() => {
+    if (ms <= 0) return setDelayed(value);
+    const t = setTimeout(() => setDelayed(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return delayed;
+}
+
+function TotalBoard({ standings }: { standings: Standings }) {
+  const rows = standings.rows.slice(0, 8);
+  return (
+    <section className="flex min-h-0 flex-1 flex-col rounded-[1.5rem] border border-line bg-panel p-[max(1rem,1.4vw)]">
+      <h2 className="mb-3 flex items-baseline justify-between text-[clamp(1rem,1.5vw,1.9rem)] font-extrabold">
+        🏆 Leaderboard
+        <span className="text-[0.7em] font-bold text-muted">
+          {standings.revealedCount} {standings.revealedCount === 1 ? 'take' : 'takes'} played
+        </span>
+      </h2>
+      <ol className="flex min-h-0 flex-col gap-[0.5vw] overflow-hidden">
+        {rows.map((r, i) => (
+          <li
+            key={r.player_id}
+            style={{ animationDelay: `${i * 70}ms` }}
+            className={`flex animate-rise items-center gap-3 rounded-xl px-3 py-[0.45vw] text-[clamp(0.9rem,1.2vw,1.6rem)] ${
+              i === 0 ? 'bg-gradient-to-r from-ember/25 to-flame/10 ring-1 ring-ember/50' : 'bg-panel-2'
+            }`}
+          >
+            <span className="w-[1.6em] text-center font-extrabold text-muted tabular-nums">{i === 0 ? '👑' : i + 1}</span>
+            <span className="flex-1 truncate font-bold">{r.nickname}</span>
+            <span className="font-extrabold text-ember tabular-nums">{r.total_points}</span>
+          </li>
+        ))}
+      </ol>
+      {standings.rows.length > rows.length && (
+        <p className="mt-2 text-sm text-muted">+{standings.rows.length - rows.length} more</p>
+      )}
+    </section>
+  );
+}
+
+function AwardCard({ icon, title, award }: { icon: string; title: string; award?: Award }) {
+  return (
+    <section className="min-w-0 rounded-[1.25rem] border border-line bg-panel p-[max(0.75rem,1vw)]">
+      <p className="text-[clamp(0.7rem,0.85vw,1.1rem)] font-extrabold uppercase tracking-widest text-muted">
+        {icon} {title}
+      </p>
+      {award ? (
+        <>
+          <p className="mt-1 truncate text-[clamp(0.95rem,1.25vw,1.7rem)] font-extrabold">{award.nickname}</p>
+          <p className="text-[clamp(0.8rem,1vw,1.35rem)] font-bold text-ember">{award.points} pts</p>
+          {award.detail && (
+            <p className="mt-1 line-clamp-2 text-[clamp(0.7rem,0.85vw,1.1rem)] text-muted">{award.detail}</p>
+          )}
+        </>
+      ) : (
+        <p className="mt-1 text-[clamp(0.8rem,1vw,1.35rem)] text-muted">Up for grabs</p>
+      )}
+    </section>
   );
 }
 

@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useRoom } from '../hooks/useRoom';
+import { standingsKey, useStandings } from '../hooks/useStandings';
+import PhoneStandings from '../components/PhoneStandings';
 import { Card, Logo, Page, Spinner } from '../components/ui';
 import TakeCard from '../components/TakeCard';
 import VotePanel from '../components/VotePanel';
@@ -10,6 +12,7 @@ import HostControls from '../components/HostControls';
 export default function PlayerView() {
   const { code = '' } = useParams();
   const { status, error, room, takes, players, me, userId } = useRoom(code, 'player');
+  const standings = useStandings(room?.id, standingsKey(room?.phase, room?.current_take_id, players.length));
 
   if (status === 'loading') {
     return (
@@ -37,6 +40,7 @@ export default function PlayerView() {
   const isHost = room.host_id === userId;
   const nickname = players.find((p) => p.id === userId)?.nickname ?? me?.nickname ?? '…';
   const currentTake = takes.find((t) => t.id === room.current_take_id);
+  const myRank = standings.rows.findIndex((r) => r.player_id === userId);
 
   return (
     <Page>
@@ -55,7 +59,10 @@ export default function PlayerView() {
           <span className="text-muted">You are: </span>
           <span className="text-xl font-extrabold text-ember">{nickname}</span>
           <span className="ml-2 text-sm text-muted">
-            · {players.length} {players.length === 1 ? 'player' : 'players'}
+            ·{' '}
+            {standings.revealedCount > 0 && myRank >= 0
+              ? `#${myRank + 1} of ${players.length} · ${standings.rows[myRank].total_points} pts`
+              : `${players.length} ${players.length === 1 ? 'player' : 'players'}`}
           </span>
         </div>
 
@@ -77,6 +84,8 @@ export default function PlayerView() {
             )}
           </>
         )}
+
+        <PhoneStandings standings={standings} userId={userId} />
 
         {isHost && <HostControls room={room} takes={takes} playerCount={players.length} />}
 
