@@ -4,9 +4,10 @@ export function Page({ children }: { children: ReactNode }) {
   return <div className="min-h-dvh px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10">{children}</div>;
 }
 
-export function Logo({ size = 'md' }: { size?: 'md' | 'xl' }) {
+export function Logo({ size = 'md' }: { size?: 'md' | 'xl' | 'screen' }) {
+  const sizes = { md: 'text-xl', xl: 'text-6xl', screen: 'text-[clamp(1.5rem,2.6vw,3.25rem)]' };
   return (
-    <span className={`font-extrabold tracking-tight ${size === 'xl' ? 'text-6xl' : 'text-xl'}`}>
+    <span className={`font-extrabold tracking-tight ${sizes[size]}`}>
       <span aria-hidden>🔥</span> <span className="text-fire">HOT TAKES</span>
     </span>
   );

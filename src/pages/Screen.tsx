@@ -72,9 +72,7 @@ export default function Screen() {
   return (
     <div className="flex min-h-dvh flex-col gap-[2vw] p-[max(1rem,2.5vw)] md:h-dvh md:overflow-hidden">
       <header className="flex items-center justify-between gap-4">
-        <div className="text-[clamp(1.25rem,2.2vw,2.75rem)]">
-          <Logo />
-        </div>
+        <Logo size="screen" />
         <div className="flex items-center gap-4">
           {!lobby && (
             <p className="text-[clamp(1rem,1.5vw,1.9rem)] text-muted">
