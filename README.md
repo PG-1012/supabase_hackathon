@@ -1,10 +1,10 @@
 # 🔥 Hot Takes
 
-A real-time multiplayer party game. Players join on their phones, someone drops a spicy opinion,
+A real-time multiplayer party game. Players join on their phones, someone shares a hot take,
 everyone votes **agree / disagree** and guesses **what % of the room agrees**. Then the reveal.
 
 - **Room Reader** points: `100 - |your guess - actual agree %|`
-- **Spice** points (take author): `100 - 2 × |agree % - 50|` (split the room, win big)
+- **Hot Take** points (take author): `100 - 2 × |agree % - 50|` (split the room, win big)
 
 Stack: Vite + React + TypeScript + Tailwind v4, Supabase (anonymous auth, Postgres + RLS, Realtime), Vercel.
 
@@ -21,8 +21,8 @@ To test multiple players on one computer, use different browsers or private wind
 ## Supabase setup (one time)
 
 1. **Create a project** at supabase.com → New project.
-2. **Run the migration**: SQL Editor → New query → paste all of
-   `supabase/migrations/20261210000000_hot_takes.sql` → **Run**.
+2. **Run the migrations, in order**: SQL Editor → New query → paste the whole file → **Run**, once per file
+   in `supabase/migrations/` (oldest first).
 3. **Enable anonymous sign-ins**: Authentication → Sign In / Providers → turn on
    **Allow anonymous sign-ins** → Save.
 4. **Raise the anonymous sign-in rate limit** (everyone at a party shares one Wi-Fi IP; the default is 30/hour):

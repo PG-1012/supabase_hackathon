@@ -37,7 +37,7 @@ export default function SubmitTake({ roomId, userId, takes }: Props) {
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label htmlFor="take" className="text-xl font-extrabold">
-          Got a hot take? 🌶️
+          Got a hot take? 🔥
         </label>
         <textarea
           id="take"

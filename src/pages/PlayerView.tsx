@@ -61,10 +61,10 @@ export default function PlayerView() {
 
         {room.phase === 'lobby' || !currentTake ? (
           <Card className="py-10 text-center">
-            <p className="text-5xl">🌶️</p>
+            <p className="text-5xl">💬</p>
             <h2 className="mt-3 text-2xl font-extrabold">Waiting for the first take…</h2>
             <p className="mt-2 text-muted">
-              {isHost ? 'Pick a take below to make it live.' : 'Drop your spiciest opinion below while you wait.'}
+              {isHost ? 'Pick a take below to make it live.' : 'Share your hot take below while you wait.'}
             </p>
           </Card>
         ) : (

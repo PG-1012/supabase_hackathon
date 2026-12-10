@@ -66,8 +66,8 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
       {isMine && result?.author_points != null && (
         <div className="rounded-2xl bg-flame/15 p-4">
           <p className="text-sm font-bold uppercase tracking-widest text-flame">Your take!</p>
-          <p className="text-4xl font-extrabold text-flame">+{result.author_points} spice</p>
-          <p className="text-sm text-muted">The closer to 50/50, the spicier.</p>
+          <p className="text-4xl font-extrabold text-flame">+{result.author_points} pts</p>
+          <p className="text-sm text-muted">Split the room 50/50 for max points.</p>
         </div>
       )}
     </Card>

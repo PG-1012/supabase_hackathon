@@ -38,7 +38,7 @@ export default function Home() {
       <main className="mx-auto flex max-w-md flex-col gap-6 pt-10">
         <header className="text-center">
           <Logo size="xl" />
-          <p className="mt-3 text-lg text-muted">Say the spicy thing. Guess the room.</p>
+          <p className="mt-3 text-lg text-muted">Drop your hot takes. Guess the room.</p>
         </header>
 
         <Card>
