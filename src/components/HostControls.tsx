@@ -33,6 +33,16 @@ export default function HostControls({ room, takes, playerCount }: Props) {
         <span className="text-sm text-muted">only you see this</span>
       </div>
 
+      <a
+        href={`/r/${room.code}/screen`}
+        target="_blank"
+        rel="noreferrer"
+        className="rounded-2xl border-2 border-dashed border-line px-4 py-3 text-center font-bold text-muted transition hover:border-ember hover:text-white"
+      >
+        📺 Open the big screen <span className="text-ember">/r/{room.code}/screen</span>
+        <span className="block text-xs font-semibold">Put it on a laptop + projector or TV. It shows the QR code to join.</span>
+      </a>
+
       {room.phase === 'voting' && live && (
         <Button
           onClick={() => run('reveal', () => supabase.rpc('reveal_take', { p_room_id: room.id }))}

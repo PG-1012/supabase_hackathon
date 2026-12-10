@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { guesserPoints, type Take, type TakeResult, type Vote } from '../lib/types';
 import { Card } from './ui';
+import RevealBar from './RevealBar';
 
 export default function RevealPanel({ take, userId }: { take: Take; userId: string }) {
   const [result, setResult] = useState<TakeResult | null>(null);
@@ -35,13 +36,10 @@ export default function RevealPanel({ take, userId }: { take: Take; userId: stri
         <p className="text-2xl font-extrabold">Nobody voted 🦗</p>
       ) : (
         <>
-          <p className="text-7xl font-extrabold tabular-nums text-fire">{pct}%</p>
-          <p className="-mt-2 text-lg font-bold text-muted">
-            agree · {result!.total_votes} {result!.total_votes === 1 ? 'vote' : 'votes'}
+          <RevealBar pct={pct} delay={300} duration={1600} />
+          <p className="text-sm font-bold text-muted">
+            {result!.total_votes} {result!.total_votes === 1 ? 'vote' : 'votes'}
           </p>
-          <div className="h-5 overflow-hidden rounded-full bg-disagree/30">
-            <div className="h-full rounded-full bg-agree transition-[width] duration-1000" style={{ width: `${pct}%` }} />
-          </div>
         </>
       )}
 

@@ -11,6 +11,22 @@
   --color-ember: #ffb020;
   --color-agree: #2ee59d;
   --color-disagree: #ff3d6e;
+
+  --animate-pop: pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-rise: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1.5rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
 html,
