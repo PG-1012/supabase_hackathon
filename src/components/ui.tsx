@@ -4,12 +4,12 @@ export function Page({ children }: { children: ReactNode }) {
   return <div className="min-h-dvh px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-12">{children}</div>;
 }
 
-/** Wordmark: condensed headline type with a flame block. */
+/** Wordmark: condensed headline type, "Hot" in flame. */
 export function Logo({ size = 'md' }: { size?: 'md' | 'xl' | 'screen' }) {
   const sizes = { md: 'text-2xl', xl: 'text-[5.5rem]', screen: 'text-[clamp(1.75rem,2.8vw,3.5rem)]' };
   return (
-    <span className={`headline inline-flex items-center gap-[0.2em] uppercase ${sizes[size]}`}>
-      <span className="rounded-[0.18em] bg-flame px-[0.18em] pt-[0.06em] text-ink">Hot</span>
+    <span className={`headline inline-flex items-baseline gap-[0.22em] uppercase ${sizes[size]}`}>
+      <span className="text-flame">Hot</span>
       <span>Takes</span>
     </span>
   );
